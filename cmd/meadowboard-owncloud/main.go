@@ -7,6 +7,7 @@ package main
 import (
 	"context"
 	"errors"
+	"fmt"
 	"log/slog"
 	"net/http"
 	"os"
@@ -14,12 +15,15 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/meadowboard/sdk-go/apptools"
 	"github.com/meadowboard/sdk-go/meadowboard"
+	"github.com/meadowboard/sdk-go/webhooks"
 
 	"github.com/meadowboard/app-owncloud/internal/config"
 	"github.com/meadowboard/app-owncloud/internal/connect"
 	"github.com/meadowboard/app-owncloud/internal/manifest"
 	"github.com/meadowboard/app-owncloud/internal/store"
+	"github.com/meadowboard/app-owncloud/internal/tools"
 	"github.com/meadowboard/app-owncloud/internal/web"
 	"github.com/meadowboard/app-owncloud/locales"
 )
@@ -91,6 +95,7 @@ func run(log *slog.Logger) error {
 // setUp adds what needs the app to be installed.
 func setUp(ctx context.Context, cfg *config.Config, cat *locales.Catalog, mux *http.ServeMux, log *slog.Logger) (closeStore func(), err error) {
 	in := cfg.Install
+	userAgent := "meadowboard-owncloud/" + version + " " + meadowboard.DefaultUserAgent
 	st, err := store.Open(ctx, in.DatabaseURL, in.SecretKey)
 	if err != nil {
 		return nil, err
@@ -109,7 +114,7 @@ func setUp(ctx context.Context, cfg *config.Config, cat *locales.Catalog, mux *h
 		Catalog:              cat,
 		HTTP:                 &http.Client{Timeout: 20 * time.Second},
 		Logger:               log,
-		UserAgent:            "meadowboard-owncloud/" + version + " " + meadowboard.DefaultUserAgent,
+		UserAgent:            userAgent,
 	})
 	if err != nil {
 		st.Close()
@@ -122,5 +127,21 @@ func setUp(ctx context.Context, cfg *config.Config, cat *locales.Catalog, mux *h
 		return nil, err
 	}
 	picker.Handle(mux)
+
+	verifier, err := webhooks.NewVerifier(in.SigningSecret)
+	if err != nil {
+		st.Close()
+		return nil, fmt.Errorf("MEADOWBOARD_SIGNING_SECRET: %w", err)
+	}
+	// Agents read the answers, so they are in English like the tools.
+	const locale = "en"
+	mux.Handle(manifest.ToolsPath, &apptools.Handler{
+		Verifier:      verifier,
+		BaseURL:       in.MeadowboardURL + "/v1",
+		Options:       []meadowboard.Option{meadowboard.WithUserAgent(userAgent)},
+		Tools:         (&tools.Tools{People: conn, Catalog: cat, Locale: locale}).All(),
+		FailedMessage: cat.Format(locale, "tools.error.failed", nil),
+		Logger:        log,
+	})
 	return st.Close, nil
 }

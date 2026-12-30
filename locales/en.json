@@ -33,5 +33,14 @@
   "picker.error.unavailable": "ownCloud didn’t answer.",
   "picker.retry": "Try again",
   "picker.account": "Connected as {account}",
-  "picker.disconnect": "Disconnect ownCloud account"
+  "picker.disconnect": "Disconnect ownCloud account",
+  "tools.search_files.description": "Finds files in ownCloud by name, among those that the person you act for can open. A file matches when its name contains every word of the query. Returns each file's id, name, folder and link; attach one with attach_file.",
+  "tools.attach_file.description": "Attaches a file from ownCloud to an item, as a link: the file stays in ownCloud, which decides who can open it. Everyone who sees the item sees the file's name. Take file_id from search_files. May need a person's approval.",
+  "tools.attach_file.attached": "“{name}” is attached to the item.",
+  "tools.attach_file.proposed": "Attaching “{name}” needs a person’s approval. It’s added when they approve it.",
+  "tools.error.not_connected": "The person you act for hasn’t connected an ownCloud account, or has to connect it again. They can do it on any item, with the button that adds a file from ownCloud.",
+  "tools.error.file_not_found": "There is no such file, or the person you act for can’t open it.",
+  "tools.error.folder": "That is a folder. Only files can be attached.",
+  "tools.error.item_not_found": "There is no such item, or you can’t see it.",
+  "tools.error.failed": "The app couldn’t finish this. Try again later."
 }
