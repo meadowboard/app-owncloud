@@ -7,6 +7,8 @@ import (
 	"encoding/json"
 	"fmt"
 	"net/url"
+
+	"github.com/meadowboard/app-owncloud/internal/connect"
 )
 
 // ID is the app's manifest id.
@@ -27,6 +29,9 @@ type Manifest struct {
 	BaseURL         string    `json:"base_url"`
 	Locales         []string  `json:"locales"`
 	Scopes          []string  `json:"scopes"`
+	// RedirectURIs are where Meadowboard sends people back to after they
+	// signed in to it for the app.
+	RedirectURIs []string `json:"redirect_uris"`
 }
 
 // Publisher says who publishes the app.
@@ -56,11 +61,12 @@ func New(baseURL, version string, locales []string) (*Manifest, error) {
 			URL:     "https://meadowboard.com",
 			Contact: "hi@meadowboard.com",
 		},
-		Version: version,
-		License: "Apache-2.0",
-		BaseURL: baseURL,
-		Locales: locales,
-		Scopes:  Scopes,
+		Version:      version,
+		License:      "Apache-2.0",
+		BaseURL:      baseURL,
+		Locales:      locales,
+		Scopes:       Scopes,
+		RedirectURIs: []string{connect.MeadowboardCallbackPath},
 	}, nil
 }
 

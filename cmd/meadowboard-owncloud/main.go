@@ -14,8 +14,12 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/meadowboard/sdk-go/meadowboard"
+
 	"github.com/meadowboard/app-owncloud/internal/config"
+	"github.com/meadowboard/app-owncloud/internal/connect"
 	"github.com/meadowboard/app-owncloud/internal/manifest"
+	"github.com/meadowboard/app-owncloud/internal/store"
 	"github.com/meadowboard/app-owncloud/locales"
 )
 
@@ -52,6 +56,12 @@ func run(log *slog.Logger) error {
 
 	if cfg.Install == nil {
 		log.Info("serving only the manifest: set MEADOWBOARD_CLIENT_ID and the rest of the settings after installing the app")
+	} else {
+		closeStore, err := setUp(ctx, cfg, cat, mux, log)
+		if err != nil {
+			return err
+		}
+		defer closeStore()
 	}
 	srv := &http.Server{
 		Addr:              cfg.Addr,
@@ -75,4 +85,35 @@ func run(log *slog.Logger) error {
 		return err
 	}
 	return nil
+}
+
+// setUp adds what needs the app to be installed.
+func setUp(ctx context.Context, cfg *config.Config, cat *locales.Catalog, mux *http.ServeMux, log *slog.Logger) (closeStore func(), err error) {
+	in := cfg.Install
+	st, err := store.Open(ctx, in.DatabaseURL, in.SecretKey)
+	if err != nil {
+		return nil, err
+	}
+	conn, err := connect.New(connect.Options{
+		BaseURL:              cfg.BaseURL,
+		MeadowboardURL:       in.MeadowboardURL,
+		ClientID:             in.ClientID,
+		ClientSecret:         in.ClientSecret,
+		OwnCloudURL:          in.OwnCloudURL,
+		Issuer:               in.Issuer,
+		OwnCloudClientID:     in.OwnCloudClientID,
+		OwnCloudClientSecret: in.OwnCloudClientSecret,
+		SecretKey:            in.SecretKey,
+		Store:                st,
+		Catalog:              cat,
+		HTTP:                 &http.Client{Timeout: 20 * time.Second},
+		Logger:               log,
+		UserAgent:            "meadowboard-owncloud/" + version + " " + meadowboard.DefaultUserAgent,
+	})
+	if err != nil {
+		st.Close()
+		return nil, err
+	}
+	conn.Handle(mux)
+	return st.Close, nil
 }

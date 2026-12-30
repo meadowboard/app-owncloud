@@ -1,4 +1,13 @@
 {
   "app.name": "ownCloud",
-  "app.description": "Attach files from ownCloud Infinite Scale (oCIS) to items. Files stay in ownCloud; items get a link. Doesn't work with ownCloud Classic (version 10)."
+  "app.description": "Attach files from ownCloud Infinite Scale (oCIS) to items. Files stay in ownCloud; items get a link. Doesn't work with ownCloud Classic (version 10).",
+  "connect.connected.title": "Your ownCloud account is connected",
+  "connect.connected.text": "Close this window and go back to Meadowboard. If it still asks you to connect, press the button there once more.",
+  "connect.denied.title": "Not connected",
+  "connect.denied.text": "You didn't allow access, so nothing was connected. You can close this window.",
+  "connect.expired.title": "This sign-in is no longer valid",
+  "connect.expired.text": "It took too long, or it was started in another window.",
+  "connect.failed.title": "Couldn't connect your ownCloud account",
+  "connect.failed.text": "Meadowboard or ownCloud didn't answer as expected. If it keeps happening, ask the person who runs this app.",
+  "connect.again": "Try again"
 }
