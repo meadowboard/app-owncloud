@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="{{.Locale}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{.Title}}</title>
+<link rel="stylesheet" href="{{.Base}}/page.css">
+{{if .Token}}<script type="module" src="{{.Base}}/connected.js"></script>{{end}}
+</head>
+<body{{if .Token}} data-token="{{.Token}}"{{end}}>
+<main>
+<h1>{{.Title}}</h1>
+<p>{{.Text}}</p>
+{{if .Again}}<p><a href="{{.Again}}">{{.AgainLabel}}</a></p>{{end}}
+</main>
+</body>
+</html>

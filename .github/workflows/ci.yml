@@ -21,7 +21,26 @@ jobs:
       - name: Fetch the pinned specs
         run: make specs
       - name: Test
-        run: go test -race -count=1 ./...
+        run: go test -short -race -count=1 ./...
+
+  integration:
+    name: integration (postgres ${{ matrix.postgres }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # Every supported PostgreSQL major version. Keep this list in sync
+        # with store.MinPostgresMajor and AGENTS.md.
+        postgres: ["16", "17", "18", "19"]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: go.mod
+      - name: Integration tests
+        env:
+          MB_TEST_PG_IMAGE: postgres:${{ matrix.postgres }}
+        run: go test -race -count=1 ./internal/store/...
 
   image:
     runs-on: ubuntu-latest
