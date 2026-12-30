@@ -9,6 +9,7 @@ import (
 	"net/url"
 
 	"github.com/meadowboard/app-owncloud/internal/connect"
+	"github.com/meadowboard/app-owncloud/internal/web"
 )
 
 // ID is the app's manifest id.
@@ -32,6 +33,20 @@ type Manifest struct {
 	// RedirectURIs are where Meadowboard sends people back to after they
 	// signed in to it for the app.
 	RedirectURIs []string `json:"redirect_uris"`
+	UI           UI       `json:"ui"`
+}
+
+// UI is where the app shows up in Meadowboard.
+type UI struct {
+	AttachmentSource AttachmentSource `json:"attachment_source"`
+}
+
+// AttachmentSource adds the app to the ways to attach something to an item.
+type AttachmentSource struct {
+	LabelKey  string `json:"label_key"`
+	PickerURL string `json:"picker_url"`
+	// AllowSameOrigin lets the picker keep a person signed in.
+	AllowSameOrigin bool `json:"allow_same_origin"`
 }
 
 // Publisher says who publishes the app.
@@ -67,6 +82,11 @@ func New(baseURL, version string, locales []string) (*Manifest, error) {
 		Locales:      locales,
 		Scopes:       Scopes,
 		RedirectURIs: []string{connect.MeadowboardCallbackPath},
+		UI: UI{AttachmentSource: AttachmentSource{
+			LabelKey:        "source.label",
+			PickerURL:       web.Path,
+			AllowSameOrigin: true,
+		}},
 	}, nil
 }
 
