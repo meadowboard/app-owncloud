@@ -1,6 +1,6 @@
 GO ?= go
 
-.PHONY: all specs test uitest vet lint build
+.PHONY: all specs test uitest e2e vet lint build
 
 all: vet test
 
@@ -15,6 +15,10 @@ test:
 ## uitest: test the file picker in a browser; run `npm ci` in uitest/ first
 uitest:
 	cd uitest && npm test
+
+## e2e: test against a real Meadowboard server and ownCloud, in Docker
+e2e:
+	./scripts/e2e.sh
 
 vet:
 	$(GO) vet ./...
