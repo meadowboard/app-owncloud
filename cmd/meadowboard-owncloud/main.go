@@ -20,6 +20,7 @@ import (
 	"github.com/meadowboard/app-owncloud/internal/connect"
 	"github.com/meadowboard/app-owncloud/internal/manifest"
 	"github.com/meadowboard/app-owncloud/internal/store"
+	"github.com/meadowboard/app-owncloud/internal/web"
 	"github.com/meadowboard/app-owncloud/locales"
 )
 
@@ -115,5 +116,11 @@ func setUp(ctx context.Context, cfg *config.Config, cat *locales.Catalog, mux *h
 		return nil, err
 	}
 	conn.Handle(mux)
+	picker, err := web.New(web.Options{Workspace: in.MeadowboardURL, People: conn, Logger: log})
+	if err != nil {
+		st.Close()
+		return nil, err
+	}
+	picker.Handle(mux)
 	return st.Close, nil
 }

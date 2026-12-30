@@ -42,6 +42,23 @@ jobs:
           MB_TEST_PG_IMAGE: postgres:${{ matrix.postgres }}
         run: go test -race -count=1 ./internal/store/...
 
+  picker:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: uitest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: uitest/package-lock.json
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Keyboard, accessibility and pseudo-locale tests
+        run: npm test
+
   image:
     runs-on: ubuntu-latest
     steps:

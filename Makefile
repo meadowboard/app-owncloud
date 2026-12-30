@@ -1,6 +1,6 @@
 GO ?= go
 
-.PHONY: all specs test vet lint build
+.PHONY: all specs test uitest vet lint build
 
 all: vet test
 
@@ -11,6 +11,10 @@ specs:
 ## test: run every test; the contract tests need `make specs` first
 test:
 	$(GO) test -race ./...
+
+## uitest: test the file picker in a browser; run `npm ci` in uitest/ first
+uitest:
+	cd uitest && npm test
 
 vet:
 	$(GO) vet ./...

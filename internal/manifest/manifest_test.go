@@ -27,7 +27,7 @@ func TestNew_MatchesTheSpecs(t *testing.T) {
 
 func TestNew_EveryMessageKeyIsInTheEnglishCatalogue(t *testing.T) {
 	m, cat := build(t)
-	for _, k := range []string{m.NameKey, m.DescriptionKey} {
+	for _, k := range []string{m.NameKey, m.DescriptionKey, m.UI.AttachmentSource.LabelKey} {
 		if !cat.Has(k) {
 			t.Errorf("en.json has no message for %q", k)
 		}
