@@ -1,0 +1,7 @@
+/meadowboard-owncloud
+/coverage.out
+/.specs/
+/.e2e/
+node_modules/
+/uitest/test-results/
+/uitest/playwright-report/

@@ -1,0 +1,4 @@
+{
+  "app.name": "ownCloud",
+  "app.description": "Attach files from ownCloud Infinite Scale (oCIS) to items. Files stay in ownCloud; items get a link. Doesn't work with ownCloud Classic (version 10)."
+}

@@ -1,0 +1,67 @@
+name: image
+
+# Publishes the app's container image to the GitHub Container Registry
+# for linux/amd64 and linux/arm64:
+#
+#   ghcr.io/meadowboard/app-owncloud:main          the latest commit on main
+#   ghcr.io/meadowboard/app-owncloud:sha-<commit>  each commit on main
+#   ghcr.io/meadowboard/app-owncloud:<version>     each release, also :latest unless a pre-release
+#
+# The release workflow calls this one for a release.
+
+on:
+  push:
+    branches: [main]
+  workflow_call:
+    inputs:
+      version:
+        description: The release version, such as 1.2.3
+        type: string
+        required: true
+      prerelease:
+        description: Leave :latest where it is
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: image-${{ inputs.version || github.ref }}
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Log in to the GitHub Container Registry
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ACTOR: ${{ github.actor }}
+        run: printf '%s' "$TOKEN" | docker login ghcr.io -u "$ACTOR" --password-stdin
+      - name: Build and push
+        env:
+          RELEASE: ${{ inputs.version }}
+          PRERELEASE: ${{ inputs.prerelease }}
+          SHA: ${{ github.sha }}
+        run: |
+          image="ghcr.io/${GITHUB_REPOSITORY,,}"
+          if [ -n "$RELEASE" ]; then
+            version="$RELEASE"
+            tags=(-t "$image:$version")
+            [ "$PRERELEASE" = true ] || tags+=(-t "$image:latest")
+          else
+            # A semantic version, as the manifest needs one.
+            version="0.0.0-main.g${SHA::12}"
+            tags=(-t "$image:main" -t "$image:sha-${SHA::12}")
+          fi
+          docker buildx create --use --driver docker-container
+          docker buildx build --push \
+            --platform linux/amd64,linux/arm64 \
+            --build-arg "VERSION=$version" \
+            --label "org.opencontainers.image.source=https://github.com/$GITHUB_REPOSITORY" \
+            --label "org.opencontainers.image.revision=$SHA" \
+            --label "org.opencontainers.image.version=$version" \
+            --label "org.opencontainers.image.licenses=Apache-2.0" \
+            "${tags[@]}" .
