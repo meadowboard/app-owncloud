@@ -249,7 +249,7 @@ func (c *Connector) identify(ctx context.Context, code, verifier string) (uuid.U
 	if c.o.UserAgent != "" {
 		opts = append(opts, meadowboard.WithUserAgent(c.o.UserAgent))
 	}
-	client, err := meadowboard.New(c.resource(), opts...)
+	client, err := meadowboard.New(c.o.MeadowboardURL+"/v1", opts...)
 	if err != nil {
 		return uuid.Nil, err
 	}
@@ -263,7 +263,12 @@ func (c *Connector) identify(ctx context.Context, code, verifier string) (uuid.U
 	return me.JSON200.OnBehalfOf.Id, nil
 }
 
-func (c *Connector) resource() string { return c.o.MeadowboardURL + "/v1" }
+// resource names Meadowboard's API in OAuth requests. It is an https URL
+// even for a server that is tried out without https (specs/auth.md).
+func (c *Connector) resource() string {
+	_, host, _ := strings.Cut(c.o.MeadowboardURL, "://")
+	return "https://" + host + "/v1"
+}
 
 func (c *Connector) revoke(ctx context.Context, t *oauth2.Token) {
 	ctx, cancel := context.WithTimeout(ctx, 10*time.Second)
